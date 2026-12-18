@@ -45,7 +45,7 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
             </h2>
           </div>
 
-          <div className="mt-10 divide-y divide-slate-300/10 overflow-hidden rounded-2xl border border-slate-300/12 bg-[#111D3A]/60 backdrop-blur-md">
+          <div className="baobab-glass mt-10 divide-y divide-amber-400/10 overflow-hidden rounded-2xl">
             {faqList.map((item, idx) => {
               const isOpen = openIndex === idx;
               return (
@@ -54,7 +54,7 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-[#18274C]/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-amber-500/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
                   >
                     <span className="text-base font-semibold text-slate-100">
                       {item.question}
@@ -92,7 +92,7 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
       </section>
 
       {/* Quiet Refined Footer */}
-      <footer className="relative z-10 border-t border-slate-300/10 bg-[#080F22]/90 py-12">
+      <footer className="relative z-10 border-t border-amber-400/15 bg-[#0e0806]/88 py-12 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
             {/* Brand + Copyright */}

@@ -42,8 +42,8 @@ export function Navbar({ onOpenDownload }: NavbarProps) {
     <header
       className={`sticky top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-slate-300/10 bg-[#0B132B]/90 backdrop-blur-md'
-          : 'border-b border-transparent bg-[#0B132B]/60 backdrop-blur-sm'
+          ? 'border-b border-amber-400/15 bg-[#120a07]/88 backdrop-blur-md'
+          : 'border-b border-transparent bg-[#120a07]/55 backdrop-blur-sm'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
@@ -144,7 +144,7 @@ export function Navbar({ onOpenDownload }: NavbarProps) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-300/10 bg-[#0B132B]/98 px-5 pb-6 pt-4 backdrop-blur-xl lg:hidden">
+        <div className="border-t border-amber-400/15 bg-[#120a07]/96 px-5 pb-6 pt-4 backdrop-blur-xl lg:hidden">
           <nav className="flex flex-col gap-1">
             {links.map((item) => (
               <a

@@ -19,7 +19,7 @@ export default function App() {
 
   return (
     <LanguageProvider>
-      <div className="relative min-h-screen bg-[#0B132B] text-[#F8FAFC]">
+      <div className="relative min-h-screen bg-[#110a07] text-[#F8FAFC]">
         <ConstellationBackdrop />
 
         <Navbar onOpenDownload={() => setDownloadOpen(true)} />

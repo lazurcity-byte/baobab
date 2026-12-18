@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { PerimeterGarland } from './PerimeterGarland';
+import { SteampunkHolidayCorner } from './SteampunkHolidayCorner';
 
 const BAOBAB_LOGO_SRC = '/assets/aistudio/icon_6e496e75.png';
 
@@ -43,56 +45,59 @@ export function BaobabLogoIcon({ className = 'w-9 h-9' }: { className?: string }
   );
 }
 
+const BRICK_WALL_BG =
+  '/src/assets/images/brick_gallery_wall_1797620436544.jpg';
+
 export function ConstellationBackdrop() {
+  const treeReflect = useRef<HTMLDivElement | null>(null);
+  const treeGlint = useRef<HTMLDivElement | null>(null);
+  const snowmanReflect = useRef<HTMLDivElement | null>(null);
+  const snowmanGlint = useRef<HTMLDivElement | null>(null);
+
+  const holidaySyncRefs = useMemo(
+    () => ({
+      treeReflect,
+      treeGlint,
+      snowmanReflect,
+      snowmanGlint,
+    }),
+    []
+  );
+
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden bg-[#110a07]"
       aria-hidden="true"
     >
-      {/* Subtle warm radial amber glow at top right & soft midnight depth at bottom left */}
+      {/* Wide-angle smaller-brick gallery wall with warm top spotlight */}
       <div
-        className="absolute -top-48 right-[-10%] h-[640px] w-[640px] rounded-full opacity-20 blur-[140px]"
+        className="absolute -inset-x-4 -bottom-16 -top-2 bg-cover bg-top bg-no-repeat"
         style={{
-          background:
-            'radial-gradient(circle, rgba(245,158,11,0.42) 0%, rgba(217,119,6,0.12) 45%, transparent 72%)',
-        }}
-      />
-      <div
-        className="absolute top-[42%] -left-48 h-[560px] w-[560px] rounded-full opacity-25 blur-[130px]"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(37,65,135,0.45) 0%, rgba(17,29,58,0.15) 55%, transparent 75%)',
+          backgroundImage: `url('${BRICK_WALL_BG}')`,
         }}
       />
 
-      {/* Delicate constellation & tree-branch SVG lines */}
-      <svg
-        className="absolute inset-0 h-full w-full opacity-[0.14]"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMin slice"
-        viewBox="0 0 1440 900"
-      >
-        <g stroke="#CBD5E1" strokeWidth="0.6" strokeOpacity="0.35" fill="none">
-          <path d="M90 140 L215 95 L340 165 L495 110 L620 185" />
-          <path d="M215 95 L260 245 L395 295" />
-          <path d="M960 90 L1085 155 L1245 105 L1370 190" />
-          <path d="M1085 155 L1140 295 L1285 350" />
-          <path d="M140 640 L285 595 L410 680 L555 630" />
-          <path d="M1020 670 L1170 610 L1320 695" />
-        </g>
-        <g fill="#F59E0B" fillOpacity="0.55">
-          <circle cx="90" cy="140" r="1.8" />
-          <circle cx="215" cy="95" r="2.2" />
-          <circle cx="340" cy="165" r="1.6" />
-          <circle cx="495" cy="110" r="2" />
-          <circle cx="260" cy="245" r="1.5" />
-          <circle cx="1085" cy="155" r="2.4" />
-          <circle cx="1245" cy="105" r="1.8" />
-          <circle cx="1140" cy="295" r="1.7" />
-          <circle cx="285" cy="595" r="1.8" />
-          <circle cx="1170" cy="610" r="2" />
-        </g>
-      </svg>
+      {/* Subtle readability scrim preserving the brick texture and central spotlight */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 65% 50% at 50% 14%, rgba(16, 9, 6, 0.24) 0%, rgba(14, 8, 5, 0.48) 55%, rgba(9, 5, 4, 0.72) 100%)',
+        }}
+      />
+
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(12, 7, 5, 0.34) 0%, rgba(14, 8, 5, 0.46) 50%, rgba(10, 6, 4, 0.68) 100%)',
+        }}
+      />
+
+      {/* Adaptive perimeter fairy lights garland + 2.5D steampunk holiday corner on z-0 */}
+      <PerimeterGarland holidaySyncRefs={holidaySyncRefs}>
+        <SteampunkHolidayCorner syncRefs={holidaySyncRefs} />
+      </PerimeterGarland>
     </div>
   );
 }

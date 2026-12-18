@@ -143,10 +143,10 @@ export function ComparisonSection() {
 
         {/* Desktop & Tablet Responsive Table */}
         <div className="mt-12 overflow-x-auto pb-2">
-          <div className="min-w-[740px] overflow-hidden rounded-2xl border border-slate-300/12 bg-[#111D3A]/60 backdrop-blur-md">
+          <div className="baobab-glass min-w-[740px] overflow-hidden rounded-2xl">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-300/12 bg-[#091126]/85">
+                <tr className="border-b border-amber-400/15 bg-[#120a07]/85">
                   <th className="w-[26%] px-6 py-5 text-sm font-semibold text-slate-200">
                     {isEn ? 'Criterion' : 'Критерій'}
                   </th>
