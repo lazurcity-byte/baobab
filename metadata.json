@@ -1,0 +1,6 @@
+{
+  "name": "Баобаб — Родинний всесвіт",
+  "description": "Офлайн-програма для Windows для створення інтерактивного родинного дерева, розумного сортування фотографій та надійного збереження сімейного архіву.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

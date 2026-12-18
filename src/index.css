@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-night-950: #070d1e;
+  --color-night-900: #0b132b;
+  --color-night-800: #111d3a;
+  --color-night-700: #18274c;
+  --color-amber-brand: #f59e0b;
+  --color-amber-deep: #d97706;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0b132b;
+    color: #f8fafc;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    overflow-x: hidden;
+    letter-spacing: 0.01em;
+  }
+
+  h1,
+  h2,
+  .font-display-serif {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.baobab-glass {
+  background: rgba(17, 29, 58, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(203, 213, 225, 0.11);
+}
+
+.baobab-glass-warm {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 39, 76, 0.78) 0%,
+    rgba(17, 29, 58, 0.68) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
