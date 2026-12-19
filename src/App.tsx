@@ -9,11 +9,10 @@ import { SecuritySection } from './components/SecuritySection';
 import { ComparisonSection } from './components/ComparisonSection';
 import { PricingSection } from './components/PricingSection';
 import { FaqAndFooter } from './components/FaqAndFooter';
-import { DownloadModal, LicenseModal, GuideModal } from './components/Modals';
+import { LicenseModal, GuideModal } from './components/Modals';
 import { LanguageProvider } from './context/LanguageContext';
 
 export default function App() {
-  const [downloadOpen, setDownloadOpen] = useState(false);
   const [licenseOpen, setLicenseOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -22,30 +21,20 @@ export default function App() {
       <div className="relative min-h-screen bg-[#110a07] text-[#F8FAFC]">
         <ConstellationBackdrop />
 
-        <Navbar onOpenDownload={() => setDownloadOpen(true)} />
+        <Navbar />
 
         <main>
-          <HeroSection
-            onOpenDownload={() => setDownloadOpen(true)}
-            onOpenLicense={() => setLicenseOpen(true)}
-          />
+          <HeroSection onOpenLicense={() => setLicenseOpen(true)} />
           <ProblemSection />
           <FeaturesSection />
           <SortingSection />
           <SecuritySection />
           <ComparisonSection />
-          <PricingSection
-            onOpenDownload={() => setDownloadOpen(true)}
-            onOpenLicense={() => setLicenseOpen(true)}
-          />
+          <PricingSection onOpenLicense={() => setLicenseOpen(true)} />
         </main>
 
-        <FaqAndFooter
-          onOpenGuide={() => setGuideOpen(true)}
-          onOpenDownload={() => setDownloadOpen(true)}
-        />
+        <FaqAndFooter onOpenGuide={() => setGuideOpen(true)} />
 
-        <DownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
         <LicenseModal open={licenseOpen} onClose={() => setLicenseOpen(false)} />
         <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       </div>

@@ -3,9 +3,9 @@ import { Check, Download, KeyRound } from 'lucide-react';
 import { useNbuLicensePrice } from '../hooks/useNbuLicensePrice';
 import { useLanguage, Language } from '../context/LanguageContext';
 import { SteampunkCopperFrame } from './SteampunkCopperFrame';
+import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
 
 interface PricingSectionProps {
-  onOpenDownload: () => void;
   onOpenLicense: () => void;
 }
 
@@ -45,10 +45,7 @@ const FULL_FEATURES: Record<Language, string[]> = {
   ],
 };
 
-export function PricingSection({
-  onOpenDownload,
-  onOpenLicense,
-}: PricingSectionProps) {
+export function PricingSection({ onOpenLicense }: PricingSectionProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const { uahPrice, usdPrice, rate, exchangeDate } = useNbuLicensePrice();
@@ -112,9 +109,11 @@ export function PricingSection({
             </div>
 
             <div className="mt-8 pt-4">
-              <button
-                type="button"
-                onClick={onOpenDownload}
+              <a
+                href={WINDOWS_DOWNLOAD_URL}
+                download="Baobab-1.0.0-setup.exe"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-amber-400/40 bg-[#18274C]/80 px-5 py-3.5 text-sm font-semibold text-slate-50 transition-all duration-150 hover:border-amber-400 hover:bg-[#1E315E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
                 <Download className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
@@ -123,11 +122,11 @@ export function PricingSection({
                     ? 'Download .exe (Windows 10/11)'
                     : 'Завантажити .exe (Windows 10/11)'}
                 </span>
-              </button>
-              <p className="mt-3 text-center text-xs text-slate-400">
+              </a>
+              <p className="mt-3 text-center text-xs leading-relaxed text-slate-400">
                 {isEn
-                  ? 'Windows 10 / 11 (64-bit) · 108 MB · Ad-free & virus-free'
-                  : 'Windows 10 / 11 (64-bit) · 108 МБ · Без вірусів і реклами'}
+                  ? 'Windows 10/11 (64-bit). If Windows shows a SmartScreen prompt, click “More info” → “Run anyway”.'
+                  : 'Windows 10/11 (64-bit). Якщо Windows покаже вікно SmartScreen — натисніть «Докладніше» → «Виконати в будь-якому разі».'}
               </p>
             </div>
           </SteampunkCopperFrame>

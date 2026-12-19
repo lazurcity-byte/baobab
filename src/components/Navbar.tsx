@@ -2,10 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
-
-interface NavbarProps {
-  onOpenDownload: () => void;
-}
+import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
 
 const NAV_LINKS = {
   uk: [
@@ -24,7 +21,7 @@ const NAV_LINKS = {
   ],
 } as const;
 
-export function Navbar({ onOpenDownload }: NavbarProps) {
+export function Navbar() {
   const { lang, setLang } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -113,14 +110,16 @@ export function Navbar({ onOpenDownload }: NavbarProps) {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenDownload}
+          <a
+            href={WINDOWS_DOWNLOAD_URL}
+            download="Baobab-1.0.0-setup.exe"
+            target="_blank"
+            rel="noopener noreferrer"
             className="hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-[#0B132B] shadow-sm transition-all duration-150 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:inline-flex"
           >
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{isEn ? 'Download Free' : 'Завантажити безкоштовно'}</span>
-          </button>
+          </a>
 
           <button
             type="button"
@@ -157,17 +156,17 @@ export function Navbar({ onOpenDownload }: NavbarProps) {
               </a>
             ))}
           </nav>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenDownload();
-            }}
+          <a
+            href={WINDOWS_DOWNLOAD_URL}
+            download="Baobab-1.0.0-setup.exe"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileOpen(false)}
             className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-amber-400"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{isEn ? 'Download Free' : 'Завантажити безкоштовно'}</span>
-          </button>
+          </a>
         </div>
       )}
     </header>

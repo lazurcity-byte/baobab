@@ -10,16 +10,16 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 import { ZoomableInlineScreenshot, ZoomableLightbox } from './ZoomableScreenshot';
+import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
 
 const APP_SCREENSHOT_PATH =
   '/assets/aistudio/______________2026-12-18_143032_29868057.png';
 
 interface HeroSectionProps {
-  onOpenDownload: () => void;
   onOpenLicense: () => void;
 }
 
-export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps) {
+export function HeroSection({ onOpenLicense }: HeroSectionProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
@@ -68,9 +68,11 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
 
             {/* Hero Action Buttons */}
             <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
-              <button
-                type="button"
-                onClick={onOpenDownload}
+              <a
+                href={WINDOWS_DOWNLOAD_URL}
+                download="Baobab-1.0.0-setup.exe"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-amber-500 px-6 py-3.5 text-sm font-semibold text-[#0B132B] shadow-[0_10px_30px_rgba(245,158,11,0.22)] transition-all duration-150 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:w-auto sm:text-base"
               >
                 <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -79,7 +81,7 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
                     ? 'Download for Windows (Free)'
                     : 'Завантажити для Windows (Безкоштовно)'}
                 </span>
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={onOpenLicense}
@@ -89,6 +91,11 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
                 <span>{isEn ? 'Buy License' : 'Придбати ліцензію'}</span>
               </button>
             </div>
+            <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-slate-400">
+              {isEn
+                ? 'Windows 10/11 (64-bit). If Windows shows a SmartScreen prompt, click “More info” → “Run anyway”.'
+                : 'Windows 10/11 (64-bit). Якщо Windows покаже вікно SmartScreen — натисніть «Докладніше» → «Виконати в будь-якому разі».'}
+            </p>
           </div>
 
           {/* Dominant Focal Anchor: Full-Width Real Baobab Desktop Screenshot + 4 Advantage Cards */}

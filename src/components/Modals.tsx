@@ -17,6 +17,7 @@ import {
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useNbuLicensePrice } from '../hooks/useNbuLicensePrice';
 import { useLanguage } from '../context/LanguageContext';
+import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
 
 /* ---------- Shared Modal Backdrop Shell ---------- */
 function ModalShell({
@@ -232,8 +233,11 @@ export function DownloadModal({
       {/* Download Progress / Trigger */}
       <div className="mt-6">
         {downloadState === 'idle' && (
-          <button
-            type="button"
+          <a
+            href={WINDOWS_DOWNLOAD_URL}
+            download="Baobab-1.0.0-setup.exe"
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={startSimulatedDownload}
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3.5 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-amber-400"
           >
@@ -243,7 +247,7 @@ export function DownloadModal({
                 ? `Start downloading ${fileName} (${fileSize})`
                 : `Почати завантаження ${fileName} (${fileSize})`}
             </span>
-          </button>
+          </a>
         )}
 
         {downloadState === 'downloading' && (
@@ -306,13 +310,16 @@ export function DownloadModal({
                       : 'Відкрийте вбудоване демо-дерево або створіть власну гілку роду.'}
                   </li>
                 </ol>
-                <button
-                  type="button"
+                <a
+                  href={WINDOWS_DOWNLOAD_URL}
+                  download="Baobab-1.0.0-setup.exe"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   onClick={startSimulatedDownload}
-                  className="mt-3 cursor-pointer text-xs font-medium text-amber-300 underline underline-offset-4 hover:text-amber-200"
+                  className="mt-3 inline-block cursor-pointer text-xs font-medium text-amber-300 underline underline-offset-4 hover:text-amber-200"
                 >
                   {isEn ? 'Download file again' : 'Завантажити файл повторно'}
-                </button>
+                </a>
               </div>
             </div>
           </div>

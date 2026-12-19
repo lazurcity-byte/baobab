@@ -1,3 +1,6 @@
+export const WINDOWS_DOWNLOAD_URL =
+  'https://github.com/lazurcity-byte/baobab-download./releases/download/v1.0.0-demo/Baobab-1.0.0-setup.exe';
+
 export const ARCHIVE_IMAGES = {
   grandparents: '/src/assets/images/archive_grandparents_vintage_1797595959699.jpg',
   wedding: '/src/assets/images/archive_wedding_memory_1797595961840.jpg',

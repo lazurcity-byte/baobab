@@ -4,13 +4,13 @@ import { FAQ_ITEMS, FAQ_ITEMS_EN } from '../data/baobabData';
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
 import { SteampunkCopperFrame } from './SteampunkCopperFrame';
+import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
 
 interface FaqAndFooterProps {
   onOpenGuide: () => void;
-  onOpenDownload: () => void;
 }
 
-export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps) {
+export function FaqAndFooter({ onOpenGuide }: FaqAndFooterProps) {
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -129,13 +129,15 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
                 <span>{isEn ? 'User Guide' : 'Інструкція користувача'}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={onOpenDownload}
+              <a
+                href={WINDOWS_DOWNLOAD_URL}
+                download="Baobab-1.0.0-setup.exe"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="cursor-pointer whitespace-nowrap text-slate-300 transition-colors hover:text-amber-300"
               >
                 {isEn ? 'Download for Windows' : 'Завантажити для Windows'}
-              </button>
+              </a>
 
               <a
                 href="https://t.me/baobab_archive_support"
