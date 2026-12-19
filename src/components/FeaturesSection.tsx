@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   GitBranch,
   Focus,
@@ -8,13 +8,12 @@ import {
   Search,
   Check,
   Camera,
-  Maximize2,
-  X,
 } from 'lucide-react';
 import { ARCHIVE_IMAGES } from '../data/baobabData';
 import { ResilientImage } from './BaobabBrand';
 import { useLanguage, Language } from '../context/LanguageContext';
 import { SteampunkCopperFrame } from './SteampunkCopperFrame';
+import { ZoomableInlineScreenshot, ZoomableLightbox } from './ZoomableScreenshot';
 
 const HIGHLIGHT_FAMILY_SCREENSHOT =
   '/assets/aistudio/______________2026-12-18_151129_3cf7f340.png';
@@ -213,15 +212,6 @@ export function FeaturesSection() {
     src: string;
     alt: string;
   } | null>(null);
-
-  useEffect(() => {
-    if (!zoomedScreenshot) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedScreenshot(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedScreenshot]);
 
   const featureTabs = FEATURE_TABS_BY_LANG[lang];
   const currentFeature =
@@ -437,9 +427,21 @@ export function FeaturesSection() {
             )}
 
             {activeTab === 'focus' && (
-              <button
-                type="button"
-                onClick={() =>
+              <ZoomableInlineScreenshot
+                src={HIGHLIGHT_FAMILY_SCREENSHOT}
+                alt={
+                  isEn
+                    ? 'Highlight Relatives mode in Baobab — isolating a direct ancestral line'
+                    : 'Режим «Підсвітити рідню» у програмі Баобаб — виділення прямої лінії предків'
+                }
+                ariaLabel={
+                  isEn
+                    ? 'Enlarge Highlight Relatives screenshot'
+                    : 'Розгорнути скріншот режиму Підсвітити рідню'
+                }
+                fullscreenHint={zoomHint}
+                imageClassName="block h-full w-full object-cover"
+                onOpenFullscreen={() =>
                   setZoomedScreenshot({
                     src: HIGHLIGHT_FAMILY_SCREENSHOT,
                     alt: isEn
@@ -447,34 +449,25 @@ export function FeaturesSection() {
                       : 'Режим «Підсвітити рідню» у програмі Баобаб — виділення прямої лінії предків',
                   })
                 }
-                aria-label={
-                  isEn
-                    ? 'Enlarge Highlight Relatives screenshot'
-                    : 'Розгорнути скріншот режиму Підсвітити рідню'
-                }
-                className="group relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={HIGHLIGHT_FAMILY_SCREENSHOT}
-                  alt={
-                    isEn
-                      ? 'Highlight Relatives mode in Baobab — isolating a direct ancestral line'
-                      : 'Режим «Підсвітити рідню» у програмі Баобаб — виділення прямої лінії предків'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{zoomHint}</span>
-                </span>
-              </button>
+              />
             )}
 
             {activeTab === 'profiles' && (
-              <button
-                type="button"
-                onClick={() =>
+              <ZoomableInlineScreenshot
+                src={PROFILE_SCREENSHOT}
+                alt={
+                  isEn
+                    ? 'Living Profiles relative form window in Baobab'
+                    : 'Вікно анкети родича «Живі профілі» у програмі Баобаб'
+                }
+                ariaLabel={
+                  isEn
+                    ? 'Enlarge Living Profiles screenshot'
+                    : 'Розгорнути скріншот вікна Живі профілі'
+                }
+                fullscreenHint={zoomHint}
+                imageClassName="block h-full w-full object-cover"
+                onOpenFullscreen={() =>
                   setZoomedScreenshot({
                     src: PROFILE_SCREENSHOT,
                     alt: isEn
@@ -482,34 +475,25 @@ export function FeaturesSection() {
                       : 'Вікно анкети родича «Живі профілі» у програмі Баобаб',
                   })
                 }
-                aria-label={
-                  isEn
-                    ? 'Enlarge Living Profiles screenshot'
-                    : 'Розгорнути скріншот вікна Живі профілі'
-                }
-                className="group relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={PROFILE_SCREENSHOT}
-                  alt={
-                    isEn
-                      ? 'Living Profiles relative form window in Baobab'
-                      : 'Вікно анкети родича «Живі профілі» у програмі Баобаб'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{zoomHint}</span>
-                </span>
-              </button>
+              />
             )}
 
             {activeTab === 'calendar' && (
-              <button
-                type="button"
-                onClick={() =>
+              <ZoomableInlineScreenshot
+                src={CALENDAR_DATES_SCREENSHOT}
+                alt={
+                  isEn
+                    ? 'Memorable Dates and Birthdays calendar window in Baobab'
+                    : 'Вікно «Пам’ятні дати та дні народження» у програмі Баобаб'
+                }
+                ariaLabel={
+                  isEn
+                    ? 'Enlarge Memory Calendar screenshot'
+                    : 'Розгорнути скріншот вікна Пам’ятні дати та дні народження'
+                }
+                fullscreenHint={zoomHint}
+                imageClassName="block h-full w-full object-cover"
+                onOpenFullscreen={() =>
                   setZoomedScreenshot({
                     src: CALENDAR_DATES_SCREENSHOT,
                     alt: isEn
@@ -517,34 +501,25 @@ export function FeaturesSection() {
                       : 'Вікно «Пам’ятні дати та дні народження» у програмі Баобаб',
                   })
                 }
-                aria-label={
-                  isEn
-                    ? 'Enlarge Memory Calendar screenshot'
-                    : 'Розгорнути скріншот вікна Пам’ятні дати та дні народження'
-                }
-                className="group relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={CALENDAR_DATES_SCREENSHOT}
-                  alt={
-                    isEn
-                      ? 'Memorable Dates and Birthdays calendar window in Baobab'
-                      : 'Вікно «Пам’ятні дати та дні народження» у програмі Баобаб'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{zoomHint}</span>
-                </span>
-              </button>
+              />
             )}
 
             {activeTab === 'kinship' && (
-              <button
-                type="button"
-                onClick={() =>
+              <ZoomableInlineScreenshot
+                src={KINSHIP_SCREENSHOT}
+                alt={
+                  isEn
+                    ? 'Kinship tool in Baobab — discovering family relationship and common ancestor'
+                    : 'Інструмент «Спорідненість» у програмі Баобаб — визначення ступеня спорідненості та спільного предка'
+                }
+                ariaLabel={
+                  isEn
+                    ? 'Enlarge Kinship screenshot'
+                    : 'Розгорнути скріншот інструменту Спорідненість'
+                }
+                fullscreenHint={zoomHint}
+                imageClassName="block h-full w-full object-cover"
+                onOpenFullscreen={() =>
                   setZoomedScreenshot({
                     src: KINSHIP_SCREENSHOT,
                     alt: isEn
@@ -552,34 +527,23 @@ export function FeaturesSection() {
                       : 'Інструмент «Спорідненість» у програмі Баобаб — визначення ступеня спорідненості та спільного предка',
                   })
                 }
-                aria-label={
-                  isEn
-                    ? 'Enlarge Kinship screenshot'
-                    : 'Розгорнути скріншот інструменту Спорідненість'
-                }
-                className="group relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={KINSHIP_SCREENSHOT}
-                  alt={
-                    isEn
-                      ? 'Kinship tool in Baobab — discovering family relationship and common ancestor'
-                      : 'Інструмент «Спорідненість» у програмі Баобаб — визначення ступеня спорідненості та спільного предка'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{zoomHint}</span>
-                </span>
-              </button>
+              />
             )}
 
             {activeTab === 'search' && (
-              <button
-                type="button"
-                onClick={() =>
+              <ZoomableInlineScreenshot
+                src={SEARCH_SCREENSHOT}
+                alt={
+                  isEn
+                    ? 'Full tree search in Baobab by surname, name, or location'
+                    : 'Пошук по всьому дереву у програмі Баобаб за прізвищем, іменем або населеним пунктом'
+                }
+                ariaLabel={
+                  isEn ? 'Enlarge Search screenshot' : 'Розгорнути скріншот пошуку по дереву'
+                }
+                fullscreenHint={zoomHint}
+                imageClassName="block h-full w-full object-cover"
+                onOpenFullscreen={() =>
                   setZoomedScreenshot({
                     src: SEARCH_SCREENSHOT,
                     alt: isEn
@@ -587,62 +551,20 @@ export function FeaturesSection() {
                       : 'Пошук по всьому дереву у програмі Баобаб за прізвищем, іменем або населеним пунктом',
                   })
                 }
-                aria-label={
-                  isEn ? 'Enlarge Search screenshot' : 'Розгорнути скріншот пошуку по дереву'
-                }
-                className="group relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={SEARCH_SCREENSHOT}
-                  alt={
-                    isEn
-                      ? 'Full tree search in Baobab by surname, name, or location'
-                      : 'Пошук по всьому дереву у програмі Баобаб за прізвищем, іменем або населеним пунктом'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.015]"
-                />
-                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{zoomHint}</span>
-                </span>
-              </button>
+              />
             )}
           </div>
         </div>
         </SteampunkCopperFrame>
       </div>
 
-      {/* Fullscreen Lightbox for Feature Screenshots */}
-      {zoomedScreenshot && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={zoomedScreenshot.alt}
-          onClick={() => setZoomedScreenshot(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040813]/90 p-4 backdrop-blur-md sm:p-8"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-amber-400/35 bg-[#070E20] shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
-          >
-            <button
-              type="button"
-              onClick={() => setZoomedScreenshot(null)}
-              aria-label={isEn ? 'Close preview' : 'Закрити перегляд'}
-              className="absolute right-3 top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-300/20 bg-[#0B132B]/90 text-slate-200 backdrop-blur-sm transition-colors hover:border-amber-400/60 hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <img
-              src={zoomedScreenshot.src}
-              alt={zoomedScreenshot.alt}
-              referrerPolicy="no-referrer"
-              className="max-h-[90vh] w-full object-contain"
-            />
-          </div>
-        </div>
-      )}
+      {/* Fullscreen Zoomable Lightbox for Feature Screenshots */}
+      <ZoomableLightbox
+        open={Boolean(zoomedScreenshot)}
+        src={zoomedScreenshot?.src ?? ''}
+        alt={zoomedScreenshot?.alt ?? ''}
+        onClose={() => setZoomedScreenshot(null)}
+      />
     </section>
   );
 }

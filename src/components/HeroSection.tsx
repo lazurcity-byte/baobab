@@ -1,9 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Download,
   KeyRound,
-  Maximize2,
-  X,
   Eye,
   ShieldCheck,
   Infinity as InfinityIcon,
@@ -11,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { SteampunkCopperFrame } from './SteampunkCopperFrame';
+import { ZoomableInlineScreenshot, ZoomableLightbox } from './ZoomableScreenshot';
 
 const APP_SCREENSHOT_PATH =
   '/assets/aistudio/______________2026-12-18_143032_29868057.png';
@@ -24,15 +23,6 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
   const { lang } = useLanguage();
   const isEn = lang === 'en';
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxOpen(false);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxOpen]);
 
   return (
     <section
@@ -104,33 +94,23 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
           {/* Dominant Focal Anchor: Full-Width Real Baobab Desktop Screenshot + 4 Advantage Cards */}
           <div className="relative mx-auto mt-14 w-full max-w-6xl">
             <div className="overflow-hidden rounded-2xl border border-amber-400/20 bg-[#070E20] shadow-[0_28px_80px_rgba(3,7,18,0.72)]">
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                aria-label={
+              <ZoomableInlineScreenshot
+                src={APP_SCREENSHOT_PATH}
+                alt={
+                  isEn
+                    ? 'Baobab desktop interface — interactive family tree, shared events, and photo/video sorting'
+                    : 'Інтерфейс програми Баобаб — родинне дерево, події та сортування фото й відео'
+                }
+                ariaLabel={
                   isEn
                     ? 'Open fullscreen preview of Baobab app'
                     : 'Відкрити повноекранний перегляд програми Баобаб'
                 }
-                className="group relative block w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
-              >
-                <img
-                  src={APP_SCREENSHOT_PATH}
-                  alt={
-                    isEn
-                      ? 'Baobab desktop interface — interactive family tree, shared events, and photo/video sorting'
-                      : 'Інтерфейс програми Баобаб — родинне дерево, події та сортування фото й відео'
-                  }
-                  referrerPolicy="no-referrer"
-                  className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.01]"
-                />
-                <span className="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-[#091126]/85 px-3 py-1.5 text-xs font-medium text-amber-200 opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100">
-                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {isEn ? 'Click to view fullscreen' : 'Натисніть, щоб відкрити на весь екран'}
-                  </span>
-                </span>
-              </button>
+                fullscreenHint={
+                  isEn ? 'Fullscreen' : 'На весь екран'
+                }
+                onOpenFullscreen={() => setLightboxOpen(true)}
+              />
             </div>
 
             {/* Four Floating / Surrounding Advantage Cards */}
@@ -207,43 +187,16 @@ export function HeroSection({ onOpenDownload, onOpenLicense }: HeroSectionProps)
         </SteampunkCopperFrame>
       </div>
 
-      {lightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={
-            isEn
-              ? 'Fullscreen preview of Baobab app'
-              : 'Повноекранний перегляд програми Баобаб'
-          }
-          onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#040813]/90 p-4 backdrop-blur-md sm:p-8"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-2xl border border-amber-400/35 bg-[#070E20] shadow-[0_32px_90px_rgba(0,0,0,0.85)]"
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(false)}
-              aria-label={isEn ? 'Close preview' : 'Закрити перегляд'}
-              className="absolute right-3 top-3 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-300/20 bg-[#0B132B]/90 text-slate-200 backdrop-blur-sm transition-colors hover:border-amber-400/60 hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <img
-              src={APP_SCREENSHOT_PATH}
-              alt={
-                isEn
-                  ? 'Fullscreen Baobab interface — family tree, events, and photo/video sorting'
-                  : 'Повноекранний інтерфейс програми Баобаб — родинне дерево, події та сортування фото й відео'
-              }
-              referrerPolicy="no-referrer"
-              className="max-h-[90vh] w-full object-contain"
-            />
-          </div>
-        </div>
-      )}
+      <ZoomableLightbox
+        open={lightboxOpen}
+        src={APP_SCREENSHOT_PATH}
+        alt={
+          isEn
+            ? 'Fullscreen Baobab interface — family tree, events, and photo/video sorting'
+            : 'Повноекранний інтерфейс програми Баобаб — родинне дерево, події та сортування фото й відео'
+        }
+        onClose={() => setLightboxOpen(false)}
+      />
     </section>
   );
 }

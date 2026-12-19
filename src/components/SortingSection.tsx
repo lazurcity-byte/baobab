@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckSquare,
@@ -10,6 +10,8 @@ import {
   FolderOpen,
   GripVertical,
   MousePointerClick,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { INITIAL_SORT_PHOTOS, SortablePhotoItem } from '../data/baobabData';
 import { ResilientImage } from './BaobabBrand';
@@ -108,6 +110,167 @@ export function SortingSection() {
   const [inspectedCellId, setInspectedCellId] = useState<string | null>(null);
   const [actionNote, setActionNote] = useState<ActionNoteState>({ type: 'intro' });
 
+  // Left-pane-only zoom & pan state (strictly confined to the left family tree half 0%..50.2%)
+  const TREE_MAX_SCALE = 4.5;
+  const leftViewportRef = useRef<HTMLDivElement | null>(null);
+  const [treeTf, setTreeTf] = useState<{ scale: number; x: number; y: number }>({
+    scale: 1,
+    x: 0,
+    y: 0,
+  });
+  const treeTfRef = useRef(treeTf);
+  treeTfRef.current = treeTf;
+  const [isPanningTree, setIsPanningTree] = useState(false);
+  const suppressNextCellClickRef = useRef(false);
+  const treePanRef = useRef<{
+    active: boolean;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  }>({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+    moved: false,
+  });
+
+  const clampTreeTransform = useCallback(
+    (scale: number, x: number, y: number, vpW: number, vpH: number) => {
+      if (scale <= 1.001) {
+        return { scale: 1, x: 0, y: 0 };
+      }
+      const minX = vpW * (1 - scale);
+      const minY = vpH * (1 - scale);
+      return {
+        scale,
+        x: Math.max(minX, Math.min(0, x)),
+        y: Math.max(minY, Math.min(0, y)),
+      };
+    },
+    []
+  );
+
+  const zoomTreeAtPoint = useCallback(
+    (nextScaleRaw: number, clientX?: number, clientY?: number) => {
+      const el = leftViewportRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const curr = treeTfRef.current;
+      const nextScale = Math.max(1, Math.min(TREE_MAX_SCALE, nextScaleRaw));
+
+      if (nextScale <= 1.001) {
+        setTreeTf({ scale: 1, x: 0, y: 0 });
+        return;
+      }
+
+      const px = clientX !== undefined ? clientX - rect.left : rect.width * 0.45;
+      const py = clientY !== undefined ? clientY - rect.top : rect.height * 0.55;
+
+      const contentX = (px - curr.x) / curr.scale;
+      const contentY = (py - curr.y) / curr.scale;
+      const nextX = px - contentX * nextScale;
+      const nextY = py - contentY * nextScale;
+
+      setTreeTf(clampTreeTransform(nextScale, nextX, nextY, rect.width, rect.height));
+    },
+    [clampTreeTransform]
+  );
+
+  useEffect(() => {
+    const el = leftViewportRef.current;
+    if (!el) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      const curr = treeTfRef.current;
+      const zoomingIn = e.deltaY < 0;
+
+      // Release normal vertical page scrolling when already at 100% and scrolling down
+      if (!zoomingIn && curr.scale <= 1.001) {
+        return;
+      }
+
+      e.preventDefault();
+      const factor = zoomingIn ? 1.2 : 1 / 1.2;
+      const targetScale = curr.scale * factor;
+      zoomTreeAtPoint(targetScale < 1.05 ? 1 : targetScale, e.clientX, e.clientY);
+    };
+
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, [zoomTreeAtPoint]);
+
+  const handleTreePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || treeTfRef.current.scale <= 1.001) return;
+    if ((e.target as HTMLElement).closest('[data-tree-zoom-ui="true"]')) return;
+
+    suppressNextCellClickRef.current = false;
+    treePanRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: treeTfRef.current.x,
+      originY: treeTfRef.current.y,
+      moved: false,
+    };
+  };
+
+  const handleTreePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = treePanRef.current;
+    if (!p.active || treeTfRef.current.scale <= 1.001) return;
+
+    const dx = e.clientX - p.startX;
+    const dy = e.clientY - p.startY;
+
+    if (!p.moved && Math.hypot(dx, dy) > 5) {
+      p.moved = true;
+      suppressNextCellClickRef.current = true;
+      setIsPanningTree(true);
+      try {
+        e.currentTarget.setPointerCapture(p.pointerId);
+      } catch {
+        // Ignore if pointer capture is unavailable
+      }
+    }
+
+    if (p.moved) {
+      const el = leftViewportRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setTreeTf(
+        clampTreeTransform(
+          treeTfRef.current.scale,
+          p.originX + dx,
+          p.originY + dy,
+          rect.width,
+          rect.height
+        )
+      );
+    }
+  };
+
+  const handleTreePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = treePanRef.current;
+    if (!p.active) return;
+    p.active = false;
+    if (p.moved) {
+      p.moved = false;
+      setIsPanningTree(false);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      window.setTimeout(() => {
+        suppressNextCellClickRef.current = false;
+      }, 40);
+    }
+  };
+
   const getCellName = (cell: TreeDropCell) => (isEn ? cell.nameEn : cell.name);
 
   const renderActionNote = (): string => {
@@ -177,6 +340,7 @@ export function SortingSection() {
   };
 
   const handleCellClick = (cell: TreeDropCell) => {
+    if (suppressNextCellClickRef.current) return;
     if (selectedIds.length > 0 && unsorted.some((p) => selectedIds.includes(p.id))) {
       movePhotosToCell(cell.id, selectedIds);
       return;
@@ -436,7 +600,7 @@ export function SortingSection() {
           {/* Interactive Real Screenshot Stage */}
           <div className="overflow-x-auto bg-[#070E20]">
             <div className="relative aspect-[16/9] w-full min-w-[860px] select-none overflow-hidden">
-              {/* Base real Baobab Sorter Screenshot */}
+              {/* Static base screenshot (keeps right side & header fixed while left tree zooms) */}
               <img
                 src={SORTER_SCREENSHOT}
                 alt={
@@ -449,105 +613,191 @@ export function SortingSection() {
                 className="pointer-events-none block h-full w-full object-fill"
               />
 
-              {/* Floating target tooltip banner on the left tree canvas */}
-              <div className="pointer-events-none absolute left-[1.6%] top-[14.2%] z-20 max-w-[46.8%]">
-                <div className="inline-flex items-center gap-2 rounded-lg border border-amber-400/35 bg-[#09142B]/90 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
-                  <MousePointerClick
-                    className="h-3.5 w-3.5 shrink-0 text-amber-400"
+              {/* LEFT HALF ONLY: Zoomable & pannable family tree viewport (0%..50.2%) */}
+              <div
+                ref={leftViewportRef}
+                onPointerDown={handleTreePointerDown}
+                onPointerMove={handleTreePointerMove}
+                onPointerUp={handleTreePointerUp}
+                onPointerCancel={handleTreePointerUp}
+                style={{ width: '50.2%' }}
+                className={`absolute inset-y-0 left-0 z-10 overflow-hidden ${
+                  treeTf.scale > 1.001
+                    ? isPanningTree
+                      ? 'cursor-grabbing border-r border-amber-400/45 shadow-[4px_0_18px_rgba(0,0,0,0.55)]'
+                      : 'cursor-grab border-r border-amber-400/45 shadow-[4px_0_18px_rgba(0,0,0,0.55)]'
+                    : ''
+                }`}
+              >
+                {/* Scaled inner tree canvas: width = 100% / 0.502 so % coordinates match full 16:9 stage 1:1 */}
+                <div
+                  className="relative h-full will-change-transform"
+                  style={{
+                    width: '199.203187%',
+                    transform: `translate3d(${treeTf.x}px, ${treeTf.y}px, 0) scale(${treeTf.scale})`,
+                    transformOrigin: '0 0',
+                    transition: isPanningTree
+                      ? 'none'
+                      : 'transform 110ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                >
+                  <img
+                    src={SORTER_SCREENSHOT}
+                    alt=""
                     aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    className="pointer-events-none block h-full w-full object-fill"
                   />
-                  {activeHoverCell ? (
-                    <span className="truncate text-slate-100">
-                      <strong className="font-semibold text-amber-300">
-                        {getCellName(activeHoverCell)}
-                      </strong>
-                      {' · '}
-                      <span className="text-slate-300">
-                        {selectedIds.length > 0 || draggingIds.length > 0
-                          ? isEn
-                            ? `drop here (${draggingIds.length || selectedIds.length} photo${(draggingIds.length || selectedIds.length) > 1 ? 's' : ''})`
-                            : `перенести сюди (${draggingIds.length || selectedIds.length} фото)`
-                          : (sortedByCell[activeHoverCell.id]?.length ?? 0) > 0
-                            ? isEn
-                              ? `open folder (${sortedByCell[activeHoverCell.id].length} photo${sortedByCell[activeHoverCell.id].length > 1 ? 's' : ''})`
-                              : `відкрити папку (${sortedByCell[activeHoverCell.id].length} фото)`
-                            : isEn
-                              ? 'select a photo on the right'
-                              : 'оберіть фото справа'}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="truncate text-slate-200">
-                      {selectedIds.length > 0
-                        ? isEn
-                          ? `${selectedIds.length} photo${selectedIds.length > 1 ? 's' : ''} selected — click or drag onto any card below`
-                          : `Обрано ${selectedIds.length} фото — натисніть або перетягніть на будь-яку картку нижче`
-                        : unsorted.length > 0
-                          ? isEn
-                            ? 'Select a photo on the right to sort it onto a tree card'
-                            : 'Оберіть фото справа, щоб розкласти його по картках дерева'
-                          : isEn
-                            ? 'Click any highlighted card with a badge to view its folder'
-                            : 'Натисніть на підсвічену картку з лічильником, щоб переглянути папку'}
-                    </span>
-                  )}
+
+                  {/* Left Interactive Tree Cell Hotspots — scale & pan in exact 1:1 lockstep with tree */}
+                  {TREE_DROP_CELLS.map((cell) => {
+                    const count = sortedByCell[cell.id]?.length ?? 0;
+                    const isDragOver = dragOverCellId === cell.id;
+                    const isHovered = hoveredCellId === cell.id;
+                    const isReadyForDrop = selectedIds.length > 0 || draggingIds.length > 0;
+                    const displayName = getCellName(cell);
+
+                    return (
+                      <button
+                        key={cell.id}
+                        type="button"
+                        title={`${displayName} — D:\\FamilyArchive\\${cell.folder}\\`}
+                        aria-label={`${displayName}${count > 0 ? ` (${count} ${isEn ? 'photos' : 'фото'})` : ''}`}
+                        onClick={() => handleCellClick(cell)}
+                        onMouseEnter={() => setHoveredCellId(cell.id)}
+                        onMouseLeave={() =>
+                          setHoveredCellId((prev) => (prev === cell.id ? null : prev))
+                        }
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          if (dragOverCellId !== cell.id) setDragOverCellId(cell.id);
+                        }}
+                        onDragLeave={() =>
+                          setDragOverCellId((prev) => (prev === cell.id ? null : prev))
+                        }
+                        onDrop={(e) => handleDropOnCell(e, cell.id)}
+                        style={{
+                          left: `${cell.left}%`,
+                          top: `${cell.top}%`,
+                          width: `${cell.width}%`,
+                          height: `${cell.height}%`,
+                        }}
+                        className={`absolute z-10 cursor-pointer rounded-[4px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+                          isDragOver
+                            ? 'scale-110 bg-amber-400/35 ring-2 ring-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.75)]'
+                            : isHovered
+                              ? 'scale-105 bg-amber-400/20 ring-2 ring-amber-400 shadow-[0_0_14px_rgba(245,158,11,0.5)]'
+                              : count > 0
+                                ? 'bg-amber-500/12 ring-1 ring-amber-400/85'
+                                : isReadyForDrop
+                                  ? 'ring-1 ring-amber-400/35 hover:ring-amber-300'
+                                  : 'ring-0'
+                        }`}
+                      >
+                        {count > 0 && (
+                          <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-[#0B132B] shadow tabular-nums">
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
 
-              {/* Left Interactive Tree Cell Hotspots */}
-              {TREE_DROP_CELLS.map((cell) => {
-                const count = sortedByCell[cell.id]?.length ?? 0;
-                const isDragOver = dragOverCellId === cell.id;
-                const isHovered = hoveredCellId === cell.id;
-                const isReadyForDrop = selectedIds.length > 0 || draggingIds.length > 0;
-                const displayName = getCellName(cell);
-
-                return (
-                  <button
-                    key={cell.id}
-                    type="button"
-                    title={`${displayName} — D:\\FamilyArchive\\${cell.folder}\\`}
-                    aria-label={`${displayName}${count > 0 ? ` (${count} ${isEn ? 'photos' : 'фото'})` : ''}`}
-                    onClick={() => handleCellClick(cell)}
-                    onMouseEnter={() => setHoveredCellId(cell.id)}
-                    onMouseLeave={() =>
-                      setHoveredCellId((prev) => (prev === cell.id ? null : prev))
-                    }
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = 'move';
-                      if (dragOverCellId !== cell.id) setDragOverCellId(cell.id);
-                    }}
-                    onDragLeave={() =>
-                      setDragOverCellId((prev) => (prev === cell.id ? null : prev))
-                    }
-                    onDrop={(e) => handleDropOnCell(e, cell.id)}
-                    style={{
-                      left: `${cell.left}%`,
-                      top: `${cell.top}%`,
-                      width: `${cell.width}%`,
-                      height: `${cell.height}%`,
-                    }}
-                    className={`absolute z-10 cursor-pointer rounded-[4px] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                      isDragOver
-                        ? 'scale-110 bg-amber-400/35 ring-2 ring-amber-300 shadow-[0_0_18px_rgba(245,158,11,0.75)]'
-                        : isHovered
-                          ? 'scale-105 bg-amber-400/20 ring-2 ring-amber-400 shadow-[0_0_14px_rgba(245,158,11,0.5)]'
-                          : count > 0
-                            ? 'bg-amber-500/12 ring-1 ring-amber-400/85'
-                            : isReadyForDrop
-                              ? 'ring-1 ring-amber-400/35 hover:ring-amber-300'
-                              : 'ring-0'
-                    }`}
-                  >
-                    {count > 0 && (
-                      <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-[#0B132B] shadow tabular-nums">
-                        {count}
+                {/* Floating target tooltip banner pinned on the left tree pane */}
+                <div className="pointer-events-none absolute left-[3.2%] top-[14.2%] z-20 max-w-[93%]">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-amber-400/35 bg-[#09142B]/90 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
+                    <MousePointerClick
+                      className="h-3.5 w-3.5 shrink-0 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    {activeHoverCell ? (
+                      <span className="truncate text-slate-100">
+                        <strong className="font-semibold text-amber-300">
+                          {getCellName(activeHoverCell)}
+                        </strong>
+                        {' · '}
+                        <span className="text-slate-300">
+                          {selectedIds.length > 0 || draggingIds.length > 0
+                            ? isEn
+                              ? `drop here (${draggingIds.length || selectedIds.length} photo${(draggingIds.length || selectedIds.length) > 1 ? 's' : ''})`
+                              : `перенести сюди (${draggingIds.length || selectedIds.length} фото)`
+                            : (sortedByCell[activeHoverCell.id]?.length ?? 0) > 0
+                              ? isEn
+                                ? `open folder (${sortedByCell[activeHoverCell.id].length} photo${sortedByCell[activeHoverCell.id].length > 1 ? 's' : ''})`
+                                : `відкрити папку (${sortedByCell[activeHoverCell.id].length} фото)`
+                              : isEn
+                                ? 'select a photo on the right'
+                                : 'оберіть фото справа'}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="truncate text-slate-200">
+                        {selectedIds.length > 0
+                          ? isEn
+                            ? `${selectedIds.length} photo${selectedIds.length > 1 ? 's' : ''} selected — click or drag onto any card below`
+                            : `Обрано ${selectedIds.length} фото — натисніть або перетягніть на будь-яку картку нижче`
+                          : unsorted.length > 0
+                            ? isEn
+                              ? 'Select a photo on the right to sort it onto a tree card'
+                              : 'Оберіть фото справа, щоб розкласти його по картках дерева'
+                            : isEn
+                              ? 'Click any highlighted card with a badge to view its folder'
+                              : 'Натисніть на підсвічену картку з лічильником, щоб переглянути папку'}
                       </span>
                     )}
+                  </div>
+                </div>
+
+                {/* Left-Pane Tree Zoom Toolbar (bottom-left) */}
+                <div
+                  data-tree-zoom-ui="true"
+                  className="absolute bottom-[3.2%] left-[3.2%] z-20 flex items-center gap-1 rounded-lg border border-amber-400/35 bg-[#09142B]/92 p-1 text-xs text-slate-200 shadow-lg backdrop-blur-md"
+                >
+                  <button
+                    type="button"
+                    onClick={() => zoomTreeAtPoint(treeTf.scale / 1.35)}
+                    disabled={treeTf.scale <= 1.001}
+                    aria-label={isEn ? 'Zoom out tree' : 'Зменшити дерево'}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-amber-500/20 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                );
-              })}
+                  <span className="min-w-[42px] text-center font-mono text-[11px] font-semibold text-amber-300 tabular-nums">
+                    {Math.round(treeTf.scale * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => zoomTreeAtPoint(treeTf.scale * 1.35)}
+                    disabled={treeTf.scale >= TREE_MAX_SCALE - 0.05}
+                    aria-label={isEn ? 'Zoom in tree' : 'Збільшити дерево'}
+                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-amber-500/20 hover:text-amber-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  {treeTf.scale > 1.001 && (
+                    <button
+                      type="button"
+                      onClick={() => setTreeTf({ scale: 1, x: 0, y: 0 })}
+                      aria-label={isEn ? 'Reset tree zoom' : 'Скинути масштаб дерева'}
+                      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-amber-500/20 hover:text-amber-200"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                  <span className="hidden border-l border-slate-300/15 pl-2 pr-1.5 text-[11px] text-slate-300 sm:inline">
+                    {treeTf.scale > 1.001
+                      ? isEn
+                        ? 'Drag to pan'
+                        : 'Перетягніть для огляду'
+                      : isEn
+                        ? 'Wheel to zoom tree'
+                        : 'Колесо миші — зум дерева'}
+                  </span>
+                </div>
+              </div>
 
               {/* Right Interactive Photo Queue Overlay */}
               <div
