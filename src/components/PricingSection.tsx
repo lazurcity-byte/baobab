@@ -12,7 +12,7 @@ interface PricingSectionProps {
 const FREE_FEATURES: Record<Language, string[]> = {
   uk: [
     'Перегляд демо-дерева та тестування інтерфейсу',
-    'Створення власного родинного дерева (10 людей безкоштовно)',
+    'Створення власного родинного дерева (25 людей безкоштовно)',
     'Додавання / сортування фото й відео (10 файлів безкоштовно)',
     'Створення початкового архіву',
     'Робота повністю офлайн на Windows',
@@ -20,7 +20,7 @@ const FREE_FEATURES: Record<Language, string[]> = {
   ],
   en: [
     'Explore the demo family tree and test the interface',
-    'Build your own family tree (up to 10 people free)',
+    'Build your own family tree (up to 25 people free)',
     'Add & sort photos and videos (up to 10 files free)',
     'Create your starter local archive',
     'Works 100% offline on Windows',
