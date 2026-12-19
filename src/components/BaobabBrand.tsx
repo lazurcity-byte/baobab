@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PerimeterGarland } from './PerimeterGarland';
 import { SteampunkHolidayCorner } from './SteampunkHolidayCorner';
 
@@ -48,7 +48,25 @@ export function BaobabLogoIcon({ className = 'w-9 h-9' }: { className?: string }
 const BRICK_WALL_BG =
   '/src/assets/images/brick_gallery_wall_1797620436544.jpg';
 
+/** Holiday decorations (garland + steampunk tree/snowman) are active Dec 6 through Jan 19 (off starting Jan 20) every year. */
+function isHolidayDecorSeason(date: Date = new Date()): boolean {
+  const month = date.getMonth(); // 0 = Jan, 11 = Dec
+  const day = date.getDate();
+  return (month === 11 && day >= 6) || (month === 0 && day < 20);
+}
+
 export function ConstellationBackdrop() {
+  const [showHolidayDecor, setShowHolidayDecor] = useState<boolean>(() =>
+    isHolidayDecorSeason()
+  );
+
+  useEffect(() => {
+    const syncSeason = () => setShowHolidayDecor(isHolidayDecorSeason());
+    syncSeason();
+    const timer = window.setInterval(syncSeason, 30 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const treeReflect = useRef<HTMLDivElement | null>(null);
   const treeGlint = useRef<HTMLDivElement | null>(null);
   const snowmanReflect = useRef<HTMLDivElement | null>(null);
@@ -94,10 +112,12 @@ export function ConstellationBackdrop() {
         }}
       />
 
-      {/* Adaptive perimeter fairy lights garland + 2.5D steampunk holiday corner on z-0 */}
-      <PerimeterGarland holidaySyncRefs={holidaySyncRefs}>
-        <SteampunkHolidayCorner syncRefs={holidaySyncRefs} />
-      </PerimeterGarland>
+      {/* Adaptive perimeter fairy lights garland + 2.5D steampunk holiday corner (Dec 6 – Jan 20) */}
+      {showHolidayDecor && (
+        <PerimeterGarland holidaySyncRefs={holidaySyncRefs}>
+          <SteampunkHolidayCorner syncRefs={holidaySyncRefs} />
+        </PerimeterGarland>
+      )}
     </div>
   );
 }

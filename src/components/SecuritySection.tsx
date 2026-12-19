@@ -12,6 +12,7 @@ import {
   ShieldBan,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 export function SecuritySection() {
   const { lang } = useLanguage();
@@ -43,7 +44,7 @@ export function SecuritySection() {
         {/* Two Security Columns */}
         <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Column 1: Physical Control */}
-          <div className="baobab-glass flex flex-col justify-between rounded-2xl p-6 sm:p-8">
+          <SteampunkCopperFrame compact contentClassName="justify-between">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/12 text-amber-400">
@@ -127,10 +128,10 @@ export function SecuritySection() {
                 </div>
               </div>
             </div>
-          </div>
+          </SteampunkCopperFrame>
 
           {/* Column 2: Software Protection */}
-          <div className="baobab-glass flex flex-col justify-between rounded-2xl p-6 sm:p-8">
+          <SteampunkCopperFrame compact contentClassName="justify-between">
             <div>
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/12 text-amber-400">
@@ -236,17 +237,21 @@ export function SecuritySection() {
                 </div>
               </div>
             </div>
-          </div>
+          </SteampunkCopperFrame>
         </div>
 
         {/* Accent Statement Plate */}
-        <div className="baobab-glass-warm mt-8 rounded-2xl p-6 text-center sm:p-8 lg:p-10">
+        <SteampunkCopperFrame
+          variant="warm"
+          className="mt-8"
+          contentClassName="text-center"
+        >
           <blockquote className="mx-auto max-w-4xl font-display-serif text-xl font-medium leading-relaxed text-amber-100 sm:text-2xl">
             {isEn
               ? '“Your legacy won’t disappear if you forget to renew a cloud subscription, and it will never end up in corporate hands. It stays safely on your own hard drive.”'
               : '«Ваша спадщина не зникне, якщо ви забудете оплатити хмарну підписку, і не потрапить до рук корпорацій. Вона надійно лежить на вашому жорсткому диску.»'}
           </blockquote>
-        </div>
+        </SteampunkCopperFrame>
       </div>
     </section>
   );

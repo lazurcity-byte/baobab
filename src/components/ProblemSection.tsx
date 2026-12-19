@@ -1,6 +1,7 @@
 import React from 'react';
 import { FolderX, HelpCircle, GitBranch, FolderKanban, CalendarHeart } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 export function ProblemSection() {
   const { lang } = useLanguage();
@@ -11,8 +12,9 @@ export function ProblemSection() {
       id="problem"
       className="relative z-10 border-t border-slate-300/10 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SteampunkCopperFrame>
+          <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-medium text-amber-400/90">
             {isEn ? 'Problem & Solution' : 'Проблема і рішення'}
           </p>
@@ -193,8 +195,9 @@ export function ProblemSection() {
                 </p>
               </div>
             </div>
+            </div>
           </div>
-        </div>
+        </SteampunkCopperFrame>
       </div>
     </section>
   );

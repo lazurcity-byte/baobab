@@ -3,6 +3,7 @@ import { ChevronDown, BookText, Mail, Send, Check } from 'lucide-react';
 import { FAQ_ITEMS, FAQ_ITEMS_EN } from '../data/baobabData';
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 interface FaqAndFooterProps {
   onOpenGuide: () => void;
@@ -35,8 +36,9 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
         id="faq"
         className="relative z-10 border-t border-slate-300/10 py-20 sm:py-28"
       >
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
-          <div className="text-center">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <SteampunkCopperFrame>
+            <div className="text-center">
             <p className="text-sm font-medium text-amber-400/90">
               {isEn ? 'FAQ' : 'Часті запитання'}
             </p>
@@ -88,6 +90,7 @@ export function FaqAndFooter({ onOpenGuide, onOpenDownload }: FaqAndFooterProps)
                 : 'А дякую вам скажуть усі, особливо наступні покоління.'}
             </p>
           </div>
+          </SteampunkCopperFrame>
         </div>
       </section>
 

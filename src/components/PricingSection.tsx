@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Download, KeyRound } from 'lucide-react';
 import { useNbuLicensePrice } from '../hooks/useNbuLicensePrice';
 import { useLanguage, Language } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 interface PricingSectionProps {
   onOpenDownload: () => void;
@@ -78,7 +79,7 @@ export function PricingSection({
         {/* Two Version Cards */}
         <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
           {/* Card 1: Trial / Free Version */}
-          <div className="baobab-glass flex flex-col justify-between rounded-2xl p-7 sm:p-9">
+          <SteampunkCopperFrame compact contentClassName="justify-between">
             <div>
               <p className="text-xs font-medium text-slate-400">
                 {isEn ? 'Try the app first' : 'Для знайомства з програмою'}
@@ -129,10 +130,10 @@ export function PricingSection({
                   : 'Windows 10 / 11 (64-bit) · 108 МБ · Без вірусів і реклами'}
               </p>
             </div>
-          </div>
+          </SteampunkCopperFrame>
 
           {/* Card 2: Full Family License */}
-          <div className="baobab-glass-warm flex flex-col justify-between rounded-2xl p-7 shadow-[0_20px_60px_rgba(245,158,11,0.1)] sm:p-9">
+          <SteampunkCopperFrame compact variant="warm" contentClassName="justify-between">
             <div>
               <p className="text-xs font-semibold text-amber-300">
                 {isEn
@@ -199,7 +200,7 @@ export function PricingSection({
                   : 'Миттєва доставка ключа на Email · Активація працює офлайн'}
               </p>
             </div>
-          </div>
+          </SteampunkCopperFrame>
         </div>
       </div>
     </section>

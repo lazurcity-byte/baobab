@@ -14,6 +14,7 @@ import {
 import { ARCHIVE_IMAGES } from '../data/baobabData';
 import { ResilientImage } from './BaobabBrand';
 import { useLanguage, Language } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 const HIGHLIGHT_FAMILY_SCREENSHOT =
   '/assets/aistudio/______________2026-12-18_151129_3cf7f340.png';
@@ -239,8 +240,9 @@ export function FeaturesSection() {
       id="features"
       className="relative z-10 border-t border-slate-300/10 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Heading */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SteampunkCopperFrame>
+          {/* Heading */}
         <div className="max-w-3xl">
           <p className="text-sm font-medium text-amber-400/90">
             {isEn ? 'Key Features' : 'Ключові можливості'}
@@ -608,6 +610,7 @@ export function FeaturesSection() {
             )}
           </div>
         </div>
+        </SteampunkCopperFrame>
       </div>
 
       {/* Fullscreen Lightbox for Feature Screenshots */}

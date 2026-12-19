@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, X, AlertTriangle } from 'lucide-react';
 import { useLanguage, Language } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 interface ComparisonRow {
   criterion: string;
@@ -126,8 +127,9 @@ export function ComparisonSection() {
       id="comparison"
       className="relative z-10 border-t border-slate-300/10 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mx-auto max-w-3xl text-center">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SteampunkCopperFrame>
+          <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-medium text-amber-400/90">
             {isEn ? 'Comparison' : 'Порівняння підходів'}
           </p>
@@ -207,6 +209,7 @@ export function ComparisonSection() {
             </table>
           </div>
         </div>
+        </SteampunkCopperFrame>
       </div>
     </section>
   );

@@ -14,6 +14,7 @@ import {
 import { INITIAL_SORT_PHOTOS, SortablePhotoItem } from '../data/baobabData';
 import { ResilientImage } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
+import { SteampunkCopperFrame } from './SteampunkCopperFrame';
 
 const SORTER_SCREENSHOT =
   '/assets/aistudio/______________2026-12-18_155114_3ff30ddf.png';
@@ -280,8 +281,9 @@ export function SortingSection() {
       id="sorting"
       className="relative z-10 border-t border-slate-300/10 py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Heading */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <SteampunkCopperFrame>
+          {/* Heading */}
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-medium text-amber-400/90">
             {isEn ? 'How Sorting Works' : 'Як працює сортування'}
@@ -770,6 +772,7 @@ export function SortingSection() {
             </div>
           </div>
         </div>
+        </SteampunkCopperFrame>
       </div>
     </section>
   );
