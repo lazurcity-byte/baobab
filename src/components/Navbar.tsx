@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Download, Menu, X } from 'lucide-react';
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
-import { WINDOWS_DOWNLOAD_URL } from '../data/baobabData';
+
+const MANUAL_PDF_UK = '/assets/aistudio/Baobab_Manual_UK_4p.pdf';
+const MANUAL_PDF_EN = '/assets/aistudio/Baobab_Manual_EN_a7638c41.pdf';
 
 const NAV_LINKS = {
   uk: [
@@ -34,6 +36,8 @@ export function Navbar() {
 
   const links = NAV_LINKS[lang];
   const isEn = lang === 'en';
+  const manualPdfPath = isEn ? MANUAL_PDF_EN : MANUAL_PDF_UK;
+  const manualDownloadName = isEn ? 'Baobab_Manual_EN.pdf' : 'Baobab_Manual_UK.pdf';
 
   return (
     <header
@@ -111,14 +115,12 @@ export function Navbar() {
           </div>
 
           <a
-            href={WINDOWS_DOWNLOAD_URL}
-            download="Baobab-1.0.0-setup.exe"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={manualPdfPath}
+            download={manualDownloadName}
             className="hidden cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-[#0B132B] shadow-sm transition-all duration-150 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:inline-flex"
           >
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{isEn ? 'Download Free' : 'Завантажити безкоштовно'}</span>
+            <span>{isEn ? 'Download Manual' : 'Завантажити інструкцію'}</span>
           </a>
 
           <button
@@ -157,15 +159,13 @@ export function Navbar() {
             ))}
           </nav>
           <a
-            href={WINDOWS_DOWNLOAD_URL}
-            download="Baobab-1.0.0-setup.exe"
-            target="_blank"
-            rel="noopener noreferrer"
+            href={manualPdfPath}
+            download={manualDownloadName}
             onClick={() => setMobileOpen(false)}
             className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-[#0B132B] transition-colors hover:bg-amber-400"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{isEn ? 'Download Free' : 'Завантажити безкоштовно'}</span>
+            <span>{isEn ? 'Download Manual' : 'Завантажити інструкцію'}</span>
           </a>
         </div>
       )}
