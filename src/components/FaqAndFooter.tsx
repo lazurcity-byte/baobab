@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, BookText, Mail, Send, Check } from 'lucide-react';
+import { ChevronDown, BookText, Mail, Check } from 'lucide-react';
 import { FAQ_ITEMS, FAQ_ITEMS_EN } from '../data/baobabData';
 import { BaobabLogoIcon } from './BaobabBrand';
 import { useLanguage } from '../context/LanguageContext';
@@ -20,7 +20,7 @@ export function FaqAndFooter({ onOpenGuide }: FaqAndFooterProps) {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('support@baobab-archive.ua');
+      await navigator.clipboard.writeText('Lazurcity@gmail.com');
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2400);
     } catch {
@@ -139,16 +139,6 @@ export function FaqAndFooter({ onOpenGuide }: FaqAndFooterProps) {
                 {isEn ? 'Download for Windows' : 'Завантажити для Windows'}
               </a>
 
-              <a
-                href="https://t.me/baobab_archive_support"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 whitespace-nowrap text-slate-300 transition-colors hover:text-amber-300"
-              >
-                <Send className="h-4 w-4 text-amber-400" aria-hidden="true" />
-                <span>{isEn ? 'Telegram Support' : 'Telegram підтримки'}</span>
-              </a>
-
               <button
                 type="button"
                 onClick={handleCopyEmail}
@@ -165,7 +155,7 @@ export function FaqAndFooter({ onOpenGuide }: FaqAndFooterProps) {
                     ? isEn
                       ? 'Email copied'
                       : 'Email скопійовано'
-                    : 'support@baobab-archive.ua'}
+                    : 'Lazurcity@gmail.com'}
                 </span>
               </button>
             </div>
